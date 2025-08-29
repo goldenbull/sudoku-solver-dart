@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import '../widgets/custom_app_bar.dart';
+import '../models/board_data.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,35 +11,39 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
+  // Initialize a BoardData object with a predefined grid
+  late BoardData boardData;
+  
+  @override
+  void initState() {
+    super.initState();
+    boardData = BoardData([
+      [5, 3, null, null, 7, null, null, null, null],
+      [6, null, null, 1, 9, 5, null, null, null],
+      [null, 9, 8, null, null, null, null, 6, null],
+      [8, null, null, null, 6, null, null, null, 3],
+      [4, null, null, 8, null, 3, null, null, 1],
+      [7, null, null, null, 2, null, null, null, 6],
+      [null, 6, null, null, null, null, 2, 8, null],
+      [null, null, null, 4, 1, 9, null, null, 5],
+      [null, null, null, null, 8, null, null, 7, 9],
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'Multi-Platform App'),
+      appBar: CustomAppBar(title: 'Sudoku Solver'),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             const Text(
-              'You have pushed the button this many times:',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16),
+              'Sudoku Board',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: Colors.blue,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
+            _buildSudokuGrid(),
             const SizedBox(height: 30),
             const Text(
               'Platform Info:',
@@ -55,10 +60,43 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+
+  Widget _buildSudokuGrid() {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.black, width: 3),
+      ),
+      child: Column(
+        children: List.generate(9, (row) {
+          return Row(
+            children: List.generate(9, (col) {
+              // Determine border thickness for Sudoku grid lines
+              BorderSide top = BorderSide(color: row % 3 == 0 ? Colors.black : Colors.grey, width: row % 3 == 0 ? 3 : 1);
+              BorderSide bottom = BorderSide(color: Colors.black, width: row == 8 ? 3 : 1);
+              BorderSide left = BorderSide(color: col % 3 == 0 ? Colors.black : Colors.grey, width: col % 3 == 0 ? 3 : 1);
+              BorderSide right = BorderSide(color: Colors.black, width: col == 8 ? 3 : 1);
+              
+              return Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  border: Border(top: top, bottom: bottom, left: left, right: right),
+                ),
+                child: Center(
+                  child: Text(
+                    boardData.grid[row][col] == null ? '' : boardData.grid[row][col].toString(),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          );
+        }),
       ),
     );
   }
