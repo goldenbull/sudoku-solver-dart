@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import '../widgets/custom_app_bar.dart';
 import '../models/board_data.dart';
 import '../models/cell.dart';
@@ -18,11 +19,28 @@ class _HomeScreenState extends State<HomeScreen> {
   // Track the currently selected cell
   int? selectedRow;
   int? selectedCol;
+  
+  // Focus node for handling keyboard events
+  final FocusNode _focusNode = FocusNode();
+  
+  // List to store keyboard events
+  final List<String> _keyboardEvents = [];
 
   @override
   void initState() {
     super.initState();
     boardData = BoardData.empty();
+    
+    // Request focus after the widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNode.requestFocus();
+    });
+  }
+  
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
   }
   
   // Method to reset the board to an empty state
@@ -48,22 +66,92 @@ class _HomeScreenState extends State<HomeScreen> {
       selectedCol = col;
     });
   }
+  
+  // Method to move selection with arrow keys
+  void _moveSelection(KeyEvent event) {
+    if (selectedRow == null || selectedCol == null) {
+      // If no cell is selected, select the first cell (0,0)
+      _selectCell(0, 0);
+      return;
+    }
+    
+    int newRow = selectedRow!;
+    int newCol = selectedCol!;
+    
+    if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+      newRow = (newRow - 1) % 9;
+      if (newRow < 0) newRow = 8;
+    } else if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+      newRow = (newRow + 1) % 9;
+    } else if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+      newCol = (newCol - 1) % 9;
+      if (newCol < 0) newCol = 8;
+    } else if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+      newCol = (newCol + 1) % 9;
+    }
+    
+    _selectCell(newRow, newCol);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       // 标题
       appBar: CustomAppBar(title: '数独助手'),
-      body: Row(
-        children: <Widget>[
+      body: Column(
+        children: [
           Expanded(
-            child: _buildSudokuGrid(),
+            child: Focus(
+              focusNode: _focusNode,
+              autofocus: true,
+              onKeyEvent: (node, event) {
+                // Add event to the list
+                setState(() {
+                  _keyboardEvents.add('${event.runtimeType}: ${event.logicalKey.keyLabel}');
+                  // Keep only the last 10 events
+                  if (_keyboardEvents.length > 10) {
+                    _keyboardEvents.removeAt(0);
+                  }
+                });
+                
+                if (event is KeyDownEvent) {
+                  if ([LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowDown, 
+                      LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight]
+                      .contains(event.logicalKey)) {
+                    _moveSelection(event);
+                    return KeyEventResult.handled;
+                  }
+                }
+                return KeyEventResult.ignored;
+              },
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _buildSudokuGrid(),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: ElevatedButton(
+                      onPressed: _resetBoard,
+                      child: const Text('Reset'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: ElevatedButton(
-              onPressed: _resetBoard,
-              child: const Text('Reset'),
+          // Message box to display keyboard events
+          Container(
+            height: 100,
+            padding: const EdgeInsets.all(8.0),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey),
+            ),
+            child: SingleChildScrollView(
+              child: Text(
+                _keyboardEvents.join('\n'),
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
           ),
         ],
