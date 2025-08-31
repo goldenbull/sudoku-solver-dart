@@ -8,14 +8,20 @@ class Cell {
   // List of candidate values (1-9) for the cell
   List<int> candidates;
   
+  // Whether the cell is currently selected
+  bool isSelected;
+  
   // Constructor
-  Cell({this.value, this.isFixed = false}) : candidates = value == null ? List.generate(9, (index) => index + 1) : [];
+  Cell({this.value, this.isFixed = false}) : 
+    candidates = value == null ? List.generate(9, (index) => index + 1) : [],
+    isSelected = false;
   
   // Copy constructor
   Cell.copy(Cell other) : 
     value = other.value, 
     isFixed = other.isFixed,
-    candidates = List.from(other.candidates);
+    candidates = List.from(other.candidates),
+    isSelected = other.isSelected;
     
   // Method to check if the cell is empty
   bool get isEmpty => value == null;
