@@ -13,7 +13,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   // Initialize a BoardData object with a predefined grid
   late BoardData boardData;
-  
+
   @override
   void initState() {
     super.initState();
@@ -33,15 +33,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'Sudoku Solver'),
+      // 标题
+      appBar: CustomAppBar(title: '数独助手'),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            const Text(
-              'Sudoku Board',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
             const SizedBox(height: 20),
             _buildSudokuGrid(),
             const SizedBox(height: 30),
@@ -73,20 +70,29 @@ class _HomeScreenState extends State<HomeScreen> {
           return Row(
             children: List.generate(9, (col) {
               // Determine border thickness for Sudoku grid lines
-              BorderSide top = BorderSide(color: row % 3 == 0 ? Colors.black : Colors.grey, width: row % 3 == 0 ? 3 : 1);
-              BorderSide bottom = BorderSide(color: Colors.black, width: row == 8 ? 3 : 1);
-              BorderSide left = BorderSide(color: col % 3 == 0 ? Colors.black : Colors.grey, width: col % 3 == 0 ? 3 : 1);
-              BorderSide right = BorderSide(color: Colors.black, width: col == 8 ? 3 : 1);
-              
+              BorderSide top = BorderSide(
+                  color: row % 3 == 0 ? Colors.black : Colors.grey,
+                  width: row % 3 == 0 ? 3 : 1);
+              BorderSide bottom =
+                  BorderSide(color: Colors.black, width: row == 8 ? 3 : 1);
+              BorderSide left = BorderSide(
+                  color: col % 3 == 0 ? Colors.black : Colors.grey,
+                  width: col % 3 == 0 ? 3 : 1);
+              BorderSide right =
+                  BorderSide(color: Colors.black, width: col == 8 ? 3 : 1);
+
               return Container(
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  border: Border(top: top, bottom: bottom, left: left, right: right),
+                  border: Border(
+                      top: top, bottom: bottom, left: left, right: right),
                 ),
                 child: Center(
                   child: Text(
-                    boardData.grid[row][col] == null ? '' : boardData.grid[row][col].toString(),
+                    boardData.grid[row][col].isEmpty
+                        ? ''
+                        : boardData.grid[row][col].value.toString(),
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
