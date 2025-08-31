@@ -82,6 +82,21 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
   }
+  
+  // Method to erase the value of the selected cell
+  void _eraseCell() {
+    if (selectedRow != null && selectedCol != null) {
+      // Check if the cell is not fixed (user-editable)
+      if (!boardData.grid[selectedRow!][selectedCol!].isFixed) {
+        setState(() {
+          // Clear the cell
+          boardData.grid[selectedRow!][selectedCol!].clear();
+          // Update candidates for all cells
+          boardData.updateCandidates();
+        });
+      }
+    }
+  }
 
   // Method to get the background color for a cell based on its state
   Color? _getCellBackgroundColor(int row, int col) {
@@ -210,6 +225,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       return KeyEventResult.handled;
                     }
                   }
+                  
+                  // Handle Delete key
+                  if (event.logicalKey == LogicalKeyboardKey.delete) {
+                    _eraseCell();
+                    return KeyEventResult.handled;
+                  }
                 }
                 return KeyEventResult.ignored;
               },
@@ -226,6 +247,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         ElevatedButton(
                           onPressed: _resetBoard,
                           child: const Text('Reset'),
+                        ),
+                        const SizedBox(height: 20),
+                        ElevatedButton(
+                          onPressed: _eraseCell,
+                          child: const Text('Erase'),
                         ),
                         const SizedBox(height: 20),
                         // Number buttons 1-9
