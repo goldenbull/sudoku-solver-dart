@@ -136,4 +136,87 @@ class BoardData {
       }
     }
   }
+  
+  // Method to find unique candidates in rows, columns, and boxes
+  Map<String, Set<int>> findUniqueCandidates() {
+    Map<String, Set<int>> uniqueCandidates = {};
+    
+    // Check rows for unique candidates
+    for (int row = 0; row < 9; row++) {
+      // Count occurrences of each candidate in the row
+      Map<int, int> candidateCount = {};
+      List<Cell> emptyCells = [];
+      
+      // Collect empty cells and count candidates
+      for (int col = 0; col < 9; col++) {
+        if (grid[row][col].isEmpty) {
+          emptyCells.add(grid[row][col]);
+          for (int candidate in grid[row][col].candidates) {
+            candidateCount[candidate] = (candidateCount[candidate] ?? 0) + 1;
+          }
+        }
+      }
+      
+      // Find candidates that appear only once
+      for (int candidate in candidateCount.keys) {
+        if (candidateCount[candidate] == 1) {
+          uniqueCandidates['row_$row'] = (uniqueCandidates['row_$row'] ?? <int>{})..add(candidate);
+        }
+      }
+    }
+    
+    // Check columns for unique candidates
+    for (int col = 0; col < 9; col++) {
+      // Count occurrences of each candidate in the column
+      Map<int, int> candidateCount = {};
+      List<Cell> emptyCells = [];
+      
+      // Collect empty cells and count candidates
+      for (int row = 0; row < 9; row++) {
+        if (grid[row][col].isEmpty) {
+          emptyCells.add(grid[row][col]);
+          for (int candidate in grid[row][col].candidates) {
+            candidateCount[candidate] = (candidateCount[candidate] ?? 0) + 1;
+          }
+        }
+      }
+      
+      // Find candidates that appear only once
+      for (int candidate in candidateCount.keys) {
+        if (candidateCount[candidate] == 1) {
+          uniqueCandidates['col_$col'] = (uniqueCandidates['col_$col'] ?? <int>{})..add(candidate);
+        }
+      }
+    }
+    
+    // Check boxes for unique candidates
+    for (int boxRow = 0; boxRow < 3; boxRow++) {
+      for (int boxCol = 0; boxCol < 3; boxCol++) {
+        // Count occurrences of each candidate in the box
+        Map<int, int> candidateCount = {};
+        List<Cell> emptyCells = [];
+        
+        // Collect empty cells and count candidates
+        for (int i = boxRow * 3; i < boxRow * 3 + 3; i++) {
+          for (int j = boxCol * 3; j < boxCol * 3 + 3; j++) {
+            if (grid[i][j].isEmpty) {
+              emptyCells.add(grid[i][j]);
+              for (int candidate in grid[i][j].candidates) {
+                candidateCount[candidate] = (candidateCount[candidate] ?? 0) + 1;
+              }
+            }
+          }
+        }
+        
+        // Find candidates that appear only once
+        for (int candidate in candidateCount.keys) {
+          if (candidateCount[candidate] == 1) {
+            uniqueCandidates['box_${boxRow}_$boxCol'] = (uniqueCandidates['box_${boxRow}_$boxCol'] ?? <int>{})..add(candidate);
+          }
+        }
+      }
+    }
+    
+    return uniqueCandidates;
+  }
 }

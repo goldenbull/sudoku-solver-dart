@@ -100,6 +100,47 @@ class _HomeScreenState extends State<HomeScreen> {
     // Default background (no color)
     return null;
   }
+  
+  // Method to get unique candidates for a cell
+  Set<int> _getUniqueCandidates(int row, int col) {
+    // Get all unique candidates
+    Map<String, Set<int>> uniqueCandidates = boardData.findUniqueCandidates();
+    Set<int> cellUniqueCandidates = <int>{};
+    
+    // Check if this cell's candidates include any unique candidates in its row
+    Set<int>? rowUnique = uniqueCandidates['row_$row'];
+    if (rowUnique != null) {
+      for (int candidate in rowUnique) {
+        if (boardData.grid[row][col].candidates.contains(candidate)) {
+          cellUniqueCandidates.add(candidate);
+        }
+      }
+    }
+    
+    // Check if this cell's candidates include any unique candidates in its column
+    Set<int>? colUnique = uniqueCandidates['col_$col'];
+    if (colUnique != null) {
+      for (int candidate in colUnique) {
+        if (boardData.grid[row][col].candidates.contains(candidate)) {
+          cellUniqueCandidates.add(candidate);
+        }
+      }
+    }
+    
+    // Check if this cell's candidates include any unique candidates in its box
+    int boxRow = row ~/ 3;
+    int boxCol = col ~/ 3;
+    Set<int>? boxUnique = uniqueCandidates['box_${boxRow}_$boxCol'];
+    if (boxUnique != null) {
+      for (int candidate in boxUnique) {
+        if (boardData.grid[row][col].candidates.contains(candidate)) {
+          cellUniqueCandidates.add(candidate);
+        }
+      }
+    }
+    
+    return cellUniqueCandidates;
+  }
 
   // Method to move selection with arrow keys
   void _moveSelection(KeyEvent event) {
@@ -315,25 +356,32 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               )
                             // If cell is empty, show candidates in a 3x3 grid
-                            : GridView.count(
-                                crossAxisCount: 3,
-                                children: List.generate(9, (index) {
-                                  // Check if the candidate exists in the cell's candidates list
-                                  bool hasCandidate = boardData
-                                      .grid[row][col].candidates
-                                      .contains(index + 1);
-                                  return Center(
-                                    child: Text(
-                                      hasCandidate
-                                          ? (index + 1).toString()
-                                          : '',
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.normal,
-                                      ),
-                                    ),
+                            : Builder(
+                                builder: (context) {
+                                  Set<int> uniqueCandidates = _getUniqueCandidates(row, col);
+                                  return GridView.count(
+                                    crossAxisCount: 3,
+                                    children: List.generate(9, (index) {
+                                      // Check if the candidate exists in the cell's candidates list
+                                      bool hasCandidate = boardData
+                                          .grid[row][col].candidates
+                                          .contains(index + 1);
+                                      // Check if this candidate is unique in its row, column, or box
+                                      bool isUnique = uniqueCandidates.contains(index + 1);
+                                      
+                                      return Center(
+                                        child: Text(
+                                          hasCandidate ? (index + 1).toString() : '',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.normal,
+                                            color: isUnique ? Colors.green : Colors.black,
+                                          ),
+                                        ),
+                                      );
+                                    }),
                                   );
-                                }),
+                                },
                               ),
                       ),
                     ),
