@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../widgets/custom_app_bar.dart';
 import '../models/board_data.dart';
-import '../models/cell.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -71,8 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _fillCell(int number) {
     if (selectedRow != null && selectedCol != null) {
       // Check if the number is in the cell's candidates list
-      if (boardData.grid[selectedRow!][selectedCol!].candidates
-          .contains(number)) {
+      if (boardData.grid[selectedRow!][selectedCol!].candidates.contains(number)) {
         setState(() {
           // Set the value in the board data
           boardData.grid[selectedRow!][selectedCol!].setValue(number);
@@ -82,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
   }
-  
+
   // Method to erase the value of the selected cell
   void _eraseCell() {
     if (selectedRow != null && selectedCol != null) {
@@ -101,27 +98,25 @@ class _HomeScreenState extends State<HomeScreen> {
   // Method to get the background color for a cell based on its state
   Color? _getCellBackgroundColor(int row, int col) {
     // If cell is empty and has no candidates, make it red
-    if (boardData.grid[row][col].isEmpty &&
-        boardData.grid[row][col].candidates.isEmpty) {
+    if (boardData.grid[row][col].isEmpty && boardData.grid[row][col].candidates.isEmpty) {
       return Colors.red.withValues(alpha: 0.3);
     }
 
     // If cell is empty and has only one candidate, make it green
-    if (boardData.grid[row][col].isEmpty &&
-        boardData.grid[row][col].candidates.length == 1) {
+    if (boardData.grid[row][col].isEmpty && boardData.grid[row][col].candidates.length == 1) {
       return Colors.green.withValues(alpha: 0.3);
     }
 
     // Default background (no color)
     return null;
   }
-  
+
   // Method to get unique candidates for a cell
   Set<int> _getUniqueCandidates(int row, int col) {
     // Get all unique candidates
     Map<String, Set<int>> uniqueCandidates = boardData.findUniqueCandidates();
     Set<int> cellUniqueCandidates = <int>{};
-    
+
     // Check if this cell's candidates include any unique candidates in its row
     Set<int>? rowUnique = uniqueCandidates['row_$row'];
     if (rowUnique != null) {
@@ -131,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       }
     }
-    
+
     // Check if this cell's candidates include any unique candidates in its column
     Set<int>? colUnique = uniqueCandidates['col_$col'];
     if (colUnique != null) {
@@ -141,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       }
     }
-    
+
     // Check if this cell's candidates include any unique candidates in its box
     int boxRow = row ~/ 3;
     int boxCol = col ~/ 3;
@@ -153,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       }
     }
-    
+
     return cellUniqueCandidates;
   }
 
@@ -188,6 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       // 标题
       appBar: CustomAppBar(title: '数独助手'),
+      // 主体，
       body: Column(
         children: [
           Expanded(
@@ -197,8 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onKeyEvent: (node, event) {
                 // Add event to the list
                 setState(() {
-                  _keyboardEvents.add(
-                      '${event.runtimeType}: ${event.logicalKey.keyLabel}');
+                  _keyboardEvents.add('${event.runtimeType}: ${event.logicalKey.keyLabel}');
                   // Keep only the last 10 events
                   if (_keyboardEvents.length > 10) {
                     _keyboardEvents.removeAt(0);
@@ -206,29 +201,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 });
 
                 if (event is KeyDownEvent) {
-                  if ([
-                    LogicalKeyboardKey.arrowUp,
-                    LogicalKeyboardKey.arrowDown,
-                    LogicalKeyboardKey.arrowLeft,
-                    LogicalKeyboardKey.arrowRight
-                  ].contains(event.logicalKey)) {
+                  if ([LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight]
+                      .contains(event.logicalKey)) {
                     _moveSelection(event);
                     return KeyEventResult.handled;
                   }
 
-                  // Handle number keys
-                  if (event.logicalKey.keyLabel.length == 1 &&
-                      int.tryParse(event.logicalKey.keyLabel) != null) {
-                    int number = int.parse(event.logicalKey.keyLabel);
-                    if (number >= 1 && number <= 9) {
-                      _fillCell(number);
-                      return KeyEventResult.handled;
-                    }
-                  }
-                  
                   // Handle Delete key
                   if (event.logicalKey == LogicalKeyboardKey.delete) {
                     _eraseCell();
+                    return KeyEventResult.handled;
+                  }
+
+                  // Handle number keys (both regular and numpad)
+                  int? number;
+                  int keyId = event.logicalKey.keyId;
+                  if (keyId >= LogicalKeyboardKey.digit0.keyId && keyId <= LogicalKeyboardKey.digit9.keyId) {
+                    number = keyId - LogicalKeyboardKey.digit0.keyId;
+                  } else if (keyId >= LogicalKeyboardKey.numpad1.keyId && keyId <= LogicalKeyboardKey.numpad9.keyId) {
+                    number = keyId - LogicalKeyboardKey.numpad0.keyId;
+                  }
+
+                  if (number != null && number >= 1 && number <= 9) {
+                    _fillCell(number);
                     return KeyEventResult.handled;
                   }
                 }
@@ -279,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           // Message box to display keyboard events
           Container(
-            height: 100,
+            height: 0, // for debug, 0 = invisible
             padding: const EdgeInsets.all(8.0),
             decoration: BoxDecoration(
               border: Border.all(color: Colors.grey),
@@ -308,54 +303,12 @@ class _HomeScreenState extends State<HomeScreen> {
             children: List.generate(9, (row) {
               return Row(
                 children: List.generate(9, (col) {
-                  // Determine border thickness for Sudoku grid lines
-                  BorderSide top = BorderSide(
-                      color: row % 3 == 0 ? Colors.black : Colors.grey,
-                      width: row % 3 == 0 ? 3 : 1);
-                  BorderSide bottom =
-                      BorderSide(color: Colors.black, width: row == 8 ? 3 : 1);
-                  BorderSide left = BorderSide(
-                      color: col % 3 == 0 ? Colors.black : Colors.grey,
-                      width: col % 3 == 0 ? 3 : 1);
-                  BorderSide right =
-                      BorderSide(color: Colors.black, width: col == 8 ? 3 : 1);
-
                   // Add blue border if the cell is selected
-                  Color borderColor = boardData.grid[row][col].isSelected
-                      ? Colors.blue
-                      : Colors.black;
-
-                  BorderSide selectedTop = BorderSide(
-                      color: boardData.grid[row][col].isSelected
-                          ? Colors.blue
-                          : (row % 3 == 0 ? Colors.black : Colors.grey),
-                      width: boardData.grid[row][col].isSelected
-                          ? 3
-                          : (row % 3 == 0 ? 3 : 1));
-
-                  BorderSide selectedBottom = BorderSide(
-                      color: boardData.grid[row][col].isSelected
-                          ? Colors.blue
-                          : Colors.black,
-                      width: boardData.grid[row][col].isSelected
-                          ? 3
-                          : (row == 8 ? 3 : 1));
-
-                  BorderSide selectedLeft = BorderSide(
-                      color: boardData.grid[row][col].isSelected
-                          ? Colors.blue
-                          : (col % 3 == 0 ? Colors.black : Colors.grey),
-                      width: boardData.grid[row][col].isSelected
-                          ? 3
-                          : (col % 3 == 0 ? 3 : 1));
-
-                  BorderSide selectedRight = BorderSide(
-                      color: boardData.grid[row][col].isSelected
-                          ? Colors.blue
-                          : Colors.black,
-                      width: boardData.grid[row][col].isSelected
-                          ? 3
-                          : (col == 8 ? 3 : 1));
+                  Color borderColor = boardData.grid[row][col].isSelected ? Colors.blue : Colors.black;
+                  BorderSide top = BorderSide(color: borderColor, width: boardData.grid[row][col].isSelected ? 3 : (row % 3 == 0 ? 3 : 1));
+                  BorderSide bottom = BorderSide(color: borderColor, width: boardData.grid[row][col].isSelected ? 3 : (row == 8 ? 3 : 1));
+                  BorderSide left = BorderSide(color: borderColor, width: boardData.grid[row][col].isSelected ? 3 : (col % 3 == 0 ? 3 : 1));
+                  BorderSide right = BorderSide(color: borderColor, width: boardData.grid[row][col].isSelected ? 3 : (col == 8 ? 3 : 1));
 
                   return GestureDetector(
                     onTap: () => _selectCell(row, col),
@@ -365,11 +318,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       decoration: BoxDecoration(
                         // Set background color based on cell state
                         color: _getCellBackgroundColor(row, col),
-                        border: Border(
-                            top: selectedTop,
-                            bottom: selectedBottom,
-                            left: selectedLeft,
-                            right: selectedRight),
+                        border: Border(top: top, bottom: bottom, left: left, right: right),
                       ),
                       child: Center(
                         child: boardData.grid[row][col].hasValue
@@ -389,17 +338,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                     crossAxisCount: 3,
                                     children: List.generate(9, (index) {
                                       // Check if the candidate exists in the cell's candidates list
-                                      bool hasCandidate = boardData
-                                          .grid[row][col].candidates
-                                          .contains(index + 1);
+                                      bool hasCandidate = boardData.grid[row][col].candidates.contains(index + 1);
                                       // Check if this candidate is unique in its row, column, or box
                                       bool isUnique = uniqueCandidates.contains(index + 1);
-                                      
+
                                       return Center(
                                         child: Text(
                                           hasCandidate ? (index + 1).toString() : '',
                                           style: TextStyle(
-                                            fontSize: 16,
+                                            fontSize: isUnique ? 24 : 16,
                                             fontWeight: FontWeight.normal,
                                             color: isUnique ? Colors.green : Colors.black,
                                           ),
