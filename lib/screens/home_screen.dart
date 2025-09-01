@@ -184,106 +184,126 @@ class _HomeScreenState extends State<HomeScreen> {
       // 标题
       appBar: CustomAppBar(title: '数独助手'),
       // 主体，
-      body: Column(
+      body: Row(
         children: [
+          // left panel: sudoku grid with focus support
           Expanded(
-            child: Focus(
-              focusNode: _focusNode,
-              autofocus: true,
-              onKeyEvent: (node, event) {
-                // Add event to the list
-                setState(() {
-                  _keyboardEvents.add('${event.runtimeType}: ${event.logicalKey.keyLabel}');
-                  // Keep only the last 10 events
-                  if (_keyboardEvents.length > 10) {
-                    _keyboardEvents.removeAt(0);
-                  }
-                });
+              child: Focus(
+                  focusNode: _focusNode,
+                  autofocus: true,
+                  onKeyEvent: (node, event) {
+                    // Add event to the list
+                    setState(() {
+                      _keyboardEvents.add('${event.runtimeType}: ${event.logicalKey.keyLabel}');
+                      // Keep only the last 10 events
+                      if (_keyboardEvents.length > 10) {
+                        _keyboardEvents.removeAt(0);
+                      }
+                    });
 
-                if (event is KeyDownEvent) {
-                  if ([LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight]
-                      .contains(event.logicalKey)) {
-                    _moveSelection(event);
-                    return KeyEventResult.handled;
-                  }
+                    if (event is KeyDownEvent) {
+                      if ([LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight]
+                          .contains(event.logicalKey)) {
+                        _moveSelection(event);
+                        return KeyEventResult.handled;
+                      }
 
-                  // Handle Delete key
-                  if (event.logicalKey == LogicalKeyboardKey.delete) {
-                    _eraseCell();
-                    return KeyEventResult.handled;
-                  }
+                      // Handle Delete key
+                      if (event.logicalKey == LogicalKeyboardKey.delete) {
+                        _eraseCell();
+                        return KeyEventResult.handled;
+                      }
 
-                  // Handle number keys (both regular and numpad)
-                  int? number;
-                  int keyId = event.logicalKey.keyId;
-                  if (keyId >= LogicalKeyboardKey.digit0.keyId && keyId <= LogicalKeyboardKey.digit9.keyId) {
-                    number = keyId - LogicalKeyboardKey.digit0.keyId;
-                  } else if (keyId >= LogicalKeyboardKey.numpad1.keyId && keyId <= LogicalKeyboardKey.numpad9.keyId) {
-                    number = keyId - LogicalKeyboardKey.numpad0.keyId;
-                  }
+                      // Handle number keys (both regular and numpad)
+                      int? number;
+                      int keyId = event.logicalKey.keyId;
+                      if (keyId >= LogicalKeyboardKey.digit0.keyId && keyId <= LogicalKeyboardKey.digit9.keyId) {
+                        number = keyId - LogicalKeyboardKey.digit0.keyId;
+                      } else if (keyId >= LogicalKeyboardKey.numpad1.keyId && keyId <= LogicalKeyboardKey.numpad9.keyId) {
+                        number = keyId - LogicalKeyboardKey.numpad0.keyId;
+                      }
 
-                  if (number != null && number >= 1 && number <= 9) {
-                    _fillCell(number);
-                    return KeyEventResult.handled;
-                  }
-                }
-                return KeyEventResult.ignored;
-              },
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _buildSudokuGrid(),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        ElevatedButton(
-                          onPressed: _resetBoard,
-                          child: const Text('Reset'),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: _eraseCell,
-                          child: const Text('Erase'),
-                        ),
-                        const SizedBox(height: 20),
-                        // Number buttons 1-9
-                        ...List.generate(3, (row) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(3, (col) {
-                              int number = row * 3 + col + 1;
-                              return Padding(
-                                padding: const EdgeInsets.all(4.0),
-                                child: ElevatedButton(
-                                  onPressed: () => _fillCell(number),
-                                  child: Text(number.toString()),
-                                ),
-                              );
-                            }),
-                          );
-                        }),
-                      ],
+                      if (number != null && number >= 1 && number <= 9) {
+                        _fillCell(number);
+                        return KeyEventResult.handled;
+                      }
+                    }
+                    return KeyEventResult.ignored;
+                  },
+                  child: _buildSudokuGrid())),
+
+          // right panel: buttons and message box
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // buttons
+                SizedBox(
+                  width: 200,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: _resetBoard,
+                    child: const Text(
+                      '全部清空',
+                      style: TextStyle(fontSize: 32),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          // Message box to display keyboard events
-          Container(
-            height: 0, // for debug, 0 = invisible
-            padding: const EdgeInsets.all(8.0),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey),
-            ),
-            child: SingleChildScrollView(
-              child: Text(
-                _keyboardEvents.join('\n'),
-                style: const TextStyle(fontSize: 12),
-              ),
+                ),
+                const SizedBox(height: 40),
+                SizedBox(
+                  width: 120,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: _eraseCell,
+                    child: const Text(
+                      '擦除',
+                      style: TextStyle(fontSize: 24),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Number buttons 1-9
+                ...List.generate(3, (row) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: List.generate(3, (col) {
+                      int number = row * 3 + col + 1;
+                      return Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: SizedBox(
+                          width: 80,
+                          height: 80,
+                          child: ElevatedButton(
+                            onPressed: () => _fillCell(number),
+                            child: Text(
+                              number.toString(),
+                              style: const TextStyle(fontSize: 24),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                }),
+
+                // Message box to display keyboard events
+                const SizedBox(height: 20),
+                Container(
+                  height: 0, // for debug, 0 = invisible
+                  padding: const EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.transparent),
+                  ),
+                  child: SingleChildScrollView(
+                    child: Text(
+                      _keyboardEvents.join('\n'),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -304,11 +324,12 @@ class _HomeScreenState extends State<HomeScreen> {
               return Row(
                 children: List.generate(9, (col) {
                   // Add blue border if the cell is selected
-                  Color borderColor = boardData.grid[row][col].isSelected ? Colors.blue : Colors.black;
-                  BorderSide top = BorderSide(color: borderColor, width: boardData.grid[row][col].isSelected ? 3 : (row % 3 == 0 ? 3 : 1));
-                  BorderSide bottom = BorderSide(color: borderColor, width: boardData.grid[row][col].isSelected ? 3 : (row == 8 ? 3 : 1));
-                  BorderSide left = BorderSide(color: borderColor, width: boardData.grid[row][col].isSelected ? 3 : (col % 3 == 0 ? 3 : 1));
-                  BorderSide right = BorderSide(color: borderColor, width: boardData.grid[row][col].isSelected ? 3 : (col == 8 ? 3 : 1));
+                  var cur_cell_selected = boardData.grid[row][col].isSelected;
+                  Color borderColor = cur_cell_selected ? Colors.blue : Colors.black;
+                  BorderSide top = BorderSide(color: borderColor, width: cur_cell_selected ? 3 : (row % 3 == 0 ? 3 : 1));
+                  BorderSide bottom = BorderSide(color: borderColor, width: cur_cell_selected ? 3 : (row == 8 ? 3 : 1));
+                  BorderSide left = BorderSide(color: borderColor, width: cur_cell_selected ? 3 : (col % 3 == 0 ? 3 : 1));
+                  BorderSide right = BorderSide(color: borderColor, width: cur_cell_selected ? 3 : (col == 8 ? 3 : 1));
 
                   return GestureDetector(
                     onTap: () => _selectCell(row, col),
