@@ -187,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Row(
         children: [
           // left panel: sudoku grid with focus support
-          Expanded(
+          Center(
               child: Focus(
                   focusNode: _focusNode,
                   autofocus: true,
@@ -232,79 +232,81 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                   child: _buildSudokuGrid())),
 
-          // right panel: buttons and message box
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // buttons
-                SizedBox(
-                  width: 200,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: _resetBoard,
-                    child: const Text(
-                      '全部清空',
-                      style: TextStyle(fontSize: 32),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 40),
-                SizedBox(
-                  width: 120,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: _eraseCell,
-                    child: const Text(
-                      '擦除',
-                      style: TextStyle(fontSize: 24),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
+          // a separator
+          const SizedBox(width: 20),
 
-                // Number buttons 1-9
-                ...List.generate(3, (row) {
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: List.generate(3, (col) {
-                      int number = row * 3 + col + 1;
-                      return Padding(
-                        padding: const EdgeInsets.all(4.0),
-                        child: SizedBox(
-                          width: 80,
-                          height: 80,
-                          child: ElevatedButton(
-                            onPressed: () => _fillCell(number),
-                            child: Text(
-                              number.toString(),
-                              style: const TextStyle(fontSize: 24),
-                            ),
+          // right panel: buttons and message box
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // buttons
+              SizedBox(
+                width: 200,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _resetBoard,
+                  child: const Text(
+                    '全部清空',
+                    style: TextStyle(fontSize: 32),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 40),
+              SizedBox(
+                width: 120,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _eraseCell,
+                  child: const Text(
+                    '擦除',
+                    style: TextStyle(fontSize: 24),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Number buttons 1-9
+              ...List.generate(3, (row) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(3, (col) {
+                    int number = row * 3 + col + 1;
+                    return Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: SizedBox(
+                        width: 80,
+                        height: 80,
+                        child: ElevatedButton(
+                          onPressed: () => _fillCell(number),
+                          child: Text(
+                            number.toString(),
+                            style: const TextStyle(fontSize: 24),
                           ),
                         ),
-                      );
-                    }),
-                  );
-                }),
+                      ),
+                    );
+                  }),
+                );
+              }),
 
-                // Message box to display keyboard events
-                const SizedBox(height: 20),
-                Container(
-                  height: 0, // for debug, 0 = invisible
-                  padding: const EdgeInsets.all(8.0),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.transparent),
-                  ),
-                  child: SingleChildScrollView(
-                    child: Text(
-                      _keyboardEvents.join('\n'),
-                      style: const TextStyle(fontSize: 12),
-                    ),
+              // Message box to display keyboard events
+              const SizedBox(height: 20),
+              Container(
+                height: 0, // for debug, 0 = invisible
+                padding: const EdgeInsets.all(8.0),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.transparent),
+                ),
+                child: SingleChildScrollView(
+                  child: Text(
+                    _keyboardEvents.join('\n'),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
